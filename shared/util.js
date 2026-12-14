@@ -181,5 +181,52 @@
     return { w: c.width, h: c.height, data: x.getImageData(0, 0, c.width, c.height).data, name: file.name.replace(/\.[^.]+$/, ''), canvas: c };
   };
 
+  // ---------- handoff between tools (IndexedDB, survives page navigation, same origin) ----------
+  const idb = () => new Promise((res, rej) => {
+    const r = indexedDB.open('ta-handoff', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('h');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  // put an image blob + metadata, then navigate: location.href = '../normal-map/#from=handoff'
+  TA.handoffPut = async (blob, meta = {}) => {
+    const db = await idb();
+    await new Promise((res, rej) => {
+      const tx = db.transaction('h', 'readwrite');
+      tx.objectStore('h').put({ blob, meta, t: Date.now() }, 'item');
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+  };
+  // take (and delete) the pending item if this page was opened with #from=handoff
+  TA.handoffTake = async () => {
+    if (!location.hash.includes('from=handoff')) return null;
+    history.replaceState(null, '', location.pathname + location.search);
+    const db = await idb();
+    return new Promise((res) => {
+      const tx = db.transaction('h', 'readwrite');
+      const st = tx.objectStore('h');
+      const g = st.get('item');
+      g.onsuccess = () => { st.delete('item'); const v = g.result; res(v && Date.now() - v.t < 10 * 60 * 1000 ? v : null); };
+      g.onerror = () => res(null);
+    });
+  };
+
+  // feed a File into a TA.dropZone element as if it had been dropped
+  TA.feedFile = (el, file) => {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    el.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+  };
+  // receive a handoff: calls fn(file, meta) if this page was opened from another tool
+  TA.onHandoff = async (fn) => {
+    try {
+      const v = await TA.handoffTake();
+      if (!v) return;
+      const file = new File([v.blob], v.meta.name || 'handoff.png', { type: v.blob.type || 'image/png' });
+      await fn(file, v.meta || {});
+      TA.toast('AI 텍스처 생성기에서 넘어온 이미지를 불러왔어요');
+    } catch (e) { console.warn('handoff failed', e); }
+  };
+
   window.TA = TA;
 })();

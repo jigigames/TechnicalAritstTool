@@ -375,4 +375,10 @@
   }
 
   setMode('height');
+
+  // opened from the AI texture generator
+  TA.onHandoff(async (file, meta) => {
+    if (meta.kind === 'height' || meta.kind === 'mask') setMode('height');
+    TA.feedFile($('#dropA'), file);
+  });
 })();

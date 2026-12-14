@@ -30,6 +30,7 @@ JGAi TA Tool은 그런 작은 일들을 **웹 페이지 하나**로 끝내려고
 - **무료 · 오픈소스 (MIT)** — 개인 · 상업 프로젝트 모두 자유롭게
 - **설치 없음** — 링크만 열면 끝. 빌드 과정도 없는 순수 HTML/JS
 - **업로드 없음** — 텍스처와 모델은 내 브라우저 안에서만 처리되고 서버로 나가지 않음
+- **AI는 내 키로 (BYOK)** — 이미지 생성은 각자 API 키를 넣어 쓰고, 키는 브라우저에만 저장돼 AI 회사로 직접 전송
 - **엔진 값까지** — Unreal(Niagara · 머티리얼) / Unity 설정값을 바로 복사해서 붙여넣기
 
 ## 도구
@@ -41,6 +42,7 @@ JGAi TA Tool은 그런 작은 일들을 **웹 페이지 하나**로 끝내려고
 | <img src="docs/images/niagara-calc.png" width="220"> | **[Niagara 파라미터 계산기](https://jigigames.github.io/TechnicalAritstTool/niagara-calc/)** | 파티클 수 · 메모리, 중력·드래그 궤적 → Fixed Bounds, SubUV 재생속도, HEX → Linear Color(HDR), 오버드로우, Spawn Per Unit, 단위 변환 |
 | <img src="docs/images/vat-baker.png" width="220"> | **[VAT 베이커](https://jigigames.github.io/TechnicalAritstTool/vat-baker/)** | 애니메이션 GLB(스키닝 · 모프 · 노드) → Position / Normal VAT (16bit PNG) + VAT UV 메시 GLB + Unreal Custom 노드 HLSL. 원본과 VAT 재생을 나란히 놓고 검증 |
 | <img src="docs/images/channel-packer.png" width="220"> | **[채널 패커](https://jigigames.github.io/TechnicalAritstTool/channel-packer/)** | 그레이스케일 맵 → RGBA 한 장 (Unreal ORM · MRA · Unity MaskMap 프리셋). 채널 분리. 알파 0 영역 RGB 보존 PNG |
+| <img src="docs/images/ai-texture.png" width="220"> | **[AI 텍스처 생성기 (BYOK)](https://jigigames.github.io/TechnicalAritstTool/ai-texture/)** | 내 OpenAI / Gemini 키로 타일 텍스처 · 하이트맵 · 플립북 시트 · 데칼 생성 → 노멀맵 · 플립북 · 채널 패커로 원클릭 전달. 타일링 보정 |
 
 도구별 자세한 사용법과 엔진 연결 방법은 **[docs/USAGE.md](docs/USAGE.md)** 에 있습니다.
 
@@ -76,6 +78,7 @@ normal-map/           02 노멀맵 변환기
 niagara-calc/         03 Niagara 파라미터 계산기
 vat-baker/            04 VAT 베이커 (vendor/three = three.js r170, MIT)
 channel-packer/       05 채널 패커
+ai-texture/           06 AI 텍스처 생성기 (BYOK)
 docs/                 사용법 · 스크린샷
 ```
 
@@ -102,5 +105,6 @@ docs/                 사용법 · 스크린샷
 - **Niagara Calculator** — particle counts, trajectory → Fixed Bounds, SubUV rates, sRGB → linear HDR colors, overdraw, spawn-per-unit
 - **VAT Baker** — animated GLB (skinned / morph / node) → 16-bit position & normal VAT + VAT-UV mesh + Unreal HLSL, verified side by side
 - **Channel Packer** — ORM / MRA / Unity MaskMap packing and channel splitting
+- **AI Texture Generator (BYOK)** — bring your own OpenAI / Gemini key; tileable textures, height maps, flipbook sheets, decals, sent straight into the other tools. Your key stays in your browser and goes only to the provider.
 
 **[Open the tools →](https://jigigames.github.io/TechnicalAritstTool/)** · MIT licensed · by JIGI Games (JGAi)

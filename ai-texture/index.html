@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 텍스처 생성기 (BYOK) — JGAi TA Tool</title>
+<link rel="icon" type="image/png" href="../assets/jgai-icon.png">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  textarea { width: 100%; min-height: 70px; resize: vertical; background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px; font: 13px/1.5 var(--sans); }
+  textarea:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+  textarea.mono { font: 12px/1.5 var(--mono); min-height: 110px; }
+  .keybox { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  .keybox .row { flex-wrap: nowrap; }
+  .keystate { font: 11px var(--mono); }
+  .keystate.ok { color: var(--accent); }
+  .keystate.none { color: var(--accent-2); }
+  .privacy { font-size: 11px; color: var(--dim); margin-top: 8px; line-height: 1.5; }
+  .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .presets button { justify-content: flex-start; font-size: 12px; padding: 7px 9px; }
+  .presets button.on { background: var(--accent); color: #04121c; border-color: var(--accent); font-weight: 600; }
+  .stage { position: relative; display: flex; align-items: center; justify-content: center; min-height: 420px; background: #0b0d11; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .stage canvas { max-width: 100%; max-height: 70vh; display: block; image-rendering: auto; }
+  .stage .empty { color: var(--dim); text-align: center; padding: 40px; }
+  .stage .busy { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px; background: rgba(11,13,17,.82); font: 13px var(--mono); color: var(--accent); }
+  .stage.loading .busy { display: flex; }
+  .spinner { width: 34px; height: 34px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: sp 0.9s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; align-items: center; }
+  .toolbar .sep { width: 1px; height: 22px; background: var(--line); }
+  .history { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+  .history img { width: 84px; height: 84px; object-fit: cover; border-radius: 6px; border: 2px solid transparent; cursor: pointer; flex: none; background: #000; }
+  .history img.on { border-color: var(--accent); }
+  .err { color: var(--danger); font-size: 13px; white-space: pre-wrap; margin-top: 10px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../" title="JGAi TA Tool 홈"><img src="../assets/jgai-icon.png" alt="JGAi"><span>TA Tool</span></a>
+  <h1>AI 텍스처 생성기</h1>
+  <span class="tag">BYOK</span>
+  <a class="help" href="https://github.com/jigigames/TechnicalAritstTool/blob/main/docs/USAGE.md#06-ai-텍스처-생성기-byok" target="_blank" rel="noopener">사용법 ↗</a>
+  <span class="spacer"></span>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="group">
+      <h3>1. 내 API 키</h3>
+      <div class="seg" id="provSeg" style="margin-bottom:8px">
+        <button data-p="openai" class="on">OpenAI</button>
+        <button data-p="gemini">Google Gemini</button>
+      </div>
+      <div class="keybox">
+        <div class="row">
+          <input type="password" id="apiKey" style="flex:1;min-width:0" placeholder="API 키 붙여넣기" autocomplete="off" spellcheck="false">
+          <button id="toggleKey" title="보이기/숨기기">👁</button>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-top:8px">
+          <label class="hint row"><input type="checkbox" id="rememberKey"> 이 브라우저에 기억</label>
+          <button id="clearKey" style="font-size:12px;padding:4px 8px">키 지우기</button>
+        </div>
+        <div class="keystate none" id="keyState">키 없음</div>
+        <div class="privacy">
+          🔒 키는 <b>이 브라우저</b>에만 저장되고, 생성 요청 때 <b id="provHost">api.openai.com</b>으로만 직접 전송됩니다. JGAi 서버는 없습니다.
+          기본은 탭을 닫으면 삭제(sessionStorage), "기억"을 켜면 localStorage에 남습니다.
+          <a href="https://github.com/jigigames/TechnicalAritstTool/blob/main/ai-texture/app.js" target="_blank" rel="noopener">요청 코드 직접 확인 ↗</a><br>
+          <a id="getKeyLink" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">키 발급 페이지 ↗</a> · 생성 비용은 키 계정으로 청구됩니다.
+        </div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>2. 무엇을 만들까</h3>
+      <div class="presets" id="presets"></div>
+      <div class="field" id="gridField" style="display:none;margin-top:8px"><label>플립북 그리드</label>
+        <select id="grid"><option value="2">2×2 (4프레임)</option><option value="3">3×3 (9프레임)</option><option value="4" selected>4×4 (16프레임)</option><option value="5">5×5 (25프레임)</option></select></div>
+    </div>
+
+    <div class="group">
+      <h3>3. 설명</h3>
+      <textarea id="subject" placeholder="예) 이끼 낀 오래된 돌바닥 / 파란 마법 폭발 / 녹슨 금속판"></textarea>
+      <details style="margin-top:6px">
+        <summary class="hint" style="cursor:pointer">실제로 보낼 프롬프트 (수정 가능)</summary>
+        <textarea id="finalPrompt" class="mono" style="margin-top:6px"></textarea>
+        <label class="hint row"><input type="checkbox" id="lockPrompt"> 직접 수정한 프롬프트 고정</label>
+      </details>
+    </div>
+
+    <div class="group">
+      <h3>4. 옵션</h3>
+      <div class="field"><label>모델</label><select id="model"></select></div>
+      <div class="field" id="customModelField" style="display:none"><label>모델 이름</label><input type="text" id="customModel" placeholder="model-id"></div>
+      <div id="optOpenai">
+        <div class="field"><label>크기</label><select id="oaSize"><option>1024x1024</option><option>1536x1024</option><option>1024x1536</option><option>2048x2048</option></select></div>
+        <div class="field"><label>품질</label><select id="oaQuality"><option value="low">low (싸고 빠름)</option><option value="medium" selected>medium</option><option value="high">high</option></select></div>
+        <div class="field"><label>배경</label><select id="oaBg"><option value="auto">auto</option><option value="opaque">불투명</option><option value="transparent">투명 (PNG)</option></select></div>
+      </div>
+      <div id="optGemini" style="display:none">
+        <div class="field"><label>비율</label><select id="gmAspect"><option>1:1</option><option>16:9</option><option>9:16</option><option>4:3</option><option>3:4</option></select></div>
+        <div class="field"><label>해상도</label><select id="gmSize"><option value="">기본</option><option>1K</option><option>2K</option><option>4K</option></select></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <button class="primary" id="genBtn" style="width:100%">✨ 생성</button>
+      <div class="err" id="err"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="stage" id="stage">
+      <div class="empty" id="empty">
+        <div style="font-size:30px;margin-bottom:8px">✨</div>
+        내 API 키로 게임용 텍스처를 만들고<br>바로 노멀맵 변환기 · 플립북 패커 · 채널 패커로 넘길 수 있어요.<br>
+        <small>키가 없어도 다른 도구들은 그대로 쓸 수 있습니다. 이미지를 끌어다 놓으면 후처리만 할 수도 있어요.</small>
+      </div>
+      <canvas id="view" style="display:none"></canvas>
+      <div class="busy"><div class="spinner"></div><div id="busyText">생성 중…</div></div>
+    </div>
+
+    <div class="toolbar">
+      <label class="hint row"><input type="checkbox" id="tilePreview"> 타일링 미리보기 (3×3)</label>
+      <span class="sep"></span>
+      <button id="fxSeamless" title="가장자리를 반쯤 밀어서 섞어 이음새를 없앱니다">타일링 보정</button>
+      <button id="fxGray">흑백</button>
+      <button id="fxInvert">반전</button>
+      <select id="fxSize" style="width:auto"><option value="">크기 유지</option><option>256</option><option>512</option><option>1024</option><option>2048</option></select>
+      <button id="fxUndo">되돌리기</button>
+      <span class="sep"></span>
+      <button class="primary" id="saveBtn">PNG 저장</button>
+    </div>
+
+    <div class="card">
+      <h2>다른 도구로 보내기</h2>
+      <div class="row">
+        <button id="toNormal">→ 노멀맵 변환기 (하이트로)</button>
+        <button id="toFlipbook">→ 플립북 패커 (시트 재생)</button>
+        <button id="toPacker">→ 채널 패커</button>
+      </div>
+      <p class="hint" id="metaInfo" style="margin:8px 0 0"></p>
+    </div>
+
+    <div class="card">
+      <h2>이번 세션 기록 <span class="muted" style="font-weight:400;font-size:12px">(새로고침하면 사라짐)</span></h2>
+      <div class="history" id="history"><span class="muted" style="font-size:12px">아직 없음</span></div>
+    </div>
+  </main>
+</div>
+
+<script src="../shared/util.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

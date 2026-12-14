@@ -350,4 +350,12 @@
   }
 
   rebuild();
+
+  // opened from the AI texture generator: show the sheet in unpack mode (plays it back as a flipbook)
+  TA.onHandoff(async (file, meta) => {
+    $('#modeSeg button[data-mode="unpack"]').click();
+    const g = meta.grid || 4;
+    const named = new File([file], file.name.replace(/\.png$/i, '') + (/\d+x\d+/i.test(file.name) ? '' : `_${g}x${g}`) + '.png', { type: file.type });
+    TA.feedFile($('#unpackDrop'), named);
+  });
 })();

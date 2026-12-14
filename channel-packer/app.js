@@ -202,4 +202,18 @@
   });
 
   applyPreset();
+
+  // opened from the AI texture generator:
+  // grayscale (mask / height) → first empty slot in pack mode, colour → split mode
+  TA.onHandoff(async (file, meta) => {
+    const px = await TA.readPixels(file);
+    if (isGray(px)) {
+      const i = Math.max(0, slots.findIndex((s) => !s.img));
+      TA.feedFile(slots[i].el.querySelector('.drop'), file);
+      TA.toast(`${CH[i]} 슬롯에 넣었어요`);
+    } else {
+      $('#modeSeg button[data-mode="split"]').click();
+      TA.feedFile($('#splitDrop'), file);
+    }
+  });
 })();
