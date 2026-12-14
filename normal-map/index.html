@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>노멀맵 변환기 — JGAi TA Tool</title>
+<link rel="icon" type="image/png" href="../assets/jgai-icon.png">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .views { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .views .card canvas { width: 100%; height: auto; image-rendering: auto; }
+  #litCanvas { cursor: crosshair; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .modes button { justify-content: center; }
+  .modes button.on { background: var(--accent); color: #04121c; font-weight: 600; border-color: var(--accent); }
+  .busy { color: var(--accent-2); font: 12px var(--mono); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../" title="JGAi TA Tool 홈"><img src="../assets/jgai-icon.png" alt="JGAi"><span>TA Tool</span></a>
+  <h1>노멀맵 변환기</h1>
+  <span class="tag">Normal</span>
+  <a class="help" href="https://github.com/jigigames/TechnicalAritstTool/blob/main/docs/USAGE.md#02-노멀맵-변환기" target="_blank" rel="noopener">사용법 ↗</a>
+  <span class="spacer"></span>
+  <span class="busy" id="busy"></span>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="group">
+      <h3>모드</h3>
+      <div class="modes" id="modes">
+        <button data-mode="height" class="on">하이트 → 노멀</button>
+        <button data-mode="convert">DX ↔ GL 변환</button>
+        <button data-mode="reconstruct">2채널 Z 복원</button>
+        <button data-mode="blend">디테일 블렌드</button>
+      </div>
+      <p class="hint" id="modeHint"></p>
+    </div>
+
+    <div class="group">
+      <h3>입력 A</h3>
+      <label class="drop" id="dropA"><input type="file" accept="image/*"><span>이미지를 놓거나 클릭</span></label>
+      <div class="row" style="margin-top:8px"><button id="demoBtn">데모 하이트맵</button></div>
+    </div>
+
+    <div class="group" id="grpB" style="display:none">
+      <h3>입력 B (디테일 노멀)</h3>
+      <label class="drop" id="dropB"><input type="file" accept="image/*"><span>디테일 노멀맵</span></label>
+      <div class="range-field"><div class="top"><span>디테일 강도</span><output></output></div><input type="range" id="detailStrength" min="0" max="3" step="0.05" value="1"></div>
+      <div class="range-field"><div class="top"><span>디테일 타일링</span><output></output></div><input type="range" id="detailTile" min="1" max="16" step="1" value="4"></div>
+    </div>
+
+    <div class="group" id="grpHeight">
+      <h3>하이트 → 노멀</h3>
+      <div class="field"><label>하이트 채널</label>
+        <select id="hChannel"><option value="luma">밝기 (Luma)</option><option value="r">R</option><option value="g">G</option><option value="b">B</option><option value="a">A</option></select></div>
+      <div class="field"><label>필터</label>
+        <select id="filter"><option value="sobel">Sobel 3×3</option><option value="scharr">Scharr 3×3</option><option value="central">Central Diff</option></select></div>
+      <div class="range-field"><div class="top"><span>강도</span><output></output></div><input type="range" id="strength" min="0.1" max="20" step="0.1" value="4"></div>
+      <div class="range-field"><div class="top"><span>사전 블러 (px)</span><output></output></div><input type="range" id="blur" min="0" max="8" step="1" value="0"></div>
+      <label class="row hint"><input type="checkbox" id="invertH"> 하이트 반전 (흰색 = 낮음)</label>
+      <label class="row hint"><input type="checkbox" id="wrap" checked> 타일링 경계 (wrap)</label>
+      <label class="row hint"><input type="checkbox" id="heightAlpha"> 출력 알파에 하이트 저장</label>
+    </div>
+
+    <div class="group" id="grpIn">
+      <h3>입력 노멀 규약</h3>
+      <div class="seg" id="inConv"><button data-v="gl" class="on">OpenGL (Y+)</button><button data-v="dx">DirectX (Y−)</button></div>
+    </div>
+
+    <div class="group">
+      <h3>출력</h3>
+      <div class="seg" id="outConv"><button data-v="gl">OpenGL (Y+)</button><button data-v="dx" class="on">DirectX (Y−)</button></div>
+      <p class="hint">Unreal = DirectX, Unity / Blender / Maya = OpenGL</p>
+      <label class="row hint"><input type="checkbox" id="flipR"> R(X) 반전</label>
+      <label class="row hint"><input type="checkbox" id="outBC5"> B 채널 비우기 (BC5 저장용)</label>
+      <button class="primary" id="saveBtn" style="width:100%;margin-top:8px">노멀맵 PNG 저장</button>
+    </div>
+
+    <div class="group">
+      <h3>라이팅 프리뷰</h3>
+      <p class="hint">프리뷰 위에서 마우스를 움직이면 조명 방향이 바뀝니다.</p>
+      <label class="row hint"><input type="checkbox" id="autoLight" checked> 조명 자동 회전</label>
+      <div class="range-field"><div class="top"><span>조명 높이</span><output></output></div><input type="range" id="lightZ" min="0.05" max="2" step="0.05" value="0.6"></div>
+      <div class="range-field"><div class="top"><span>스페큘러</span><output></output></div><input type="range" id="spec" min="0" max="1" step="0.05" value="0.3"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="card"><h2>정보</h2><div class="stats" id="stats"></div></div>
+    <div class="views">
+      <div class="card"><h2>입력</h2><div class="checker canvas-wrap" style="width:100%"><canvas id="inCanvas" width="2" height="2"></canvas></div></div>
+      <div class="card"><h2>출력 노멀</h2><div class="canvas-wrap" style="width:100%"><canvas id="outCanvas" width="2" height="2"></canvas></div></div>
+      <div class="card"><h2>라이팅 프리뷰</h2><div class="canvas-wrap" style="width:100%"><canvas id="litCanvas" width="2" height="2"></canvas></div></div>
+    </div>
+  </main>
+</div>
+
+<script src="../shared/util.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

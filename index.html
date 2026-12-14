@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JGAi TA Tool — 테크니컬 아티스트 웹 도구</title>
+<meta name="description" content="설치 없이 브라우저에서 바로 쓰는 테크니컬 아티스트 도구 모음 — 플립북 패커, 노멀맵 변환기, Niagara 계산기, VAT 베이커, 채널 패커. by JIGI Games (JGAi)">
+<meta property="og:title" content="JGAi TA Tool">
+<meta property="og:description" content="설치 없이 브라우저에서 바로 쓰는 테크니컬 아티스트 도구 모음 — 무료 · 오픈소스">
+<meta property="og:image" content="docs/images/hub.png">
+<link rel="icon" type="image/png" href="assets/jgai-icon.png">
+<link rel="stylesheet" href="shared/style.css">
+<style>
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .hero { display: flex; align-items: center; gap: 26px; padding: 46px 0 18px; }
+  .hero img { width: 92px; height: auto; flex: none; }
+  .hero h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -.3px; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p { color: var(--dim); margin: 0; max-width: 660px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .badge { font: 11px var(--mono); color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  .badge b { color: var(--accent); font-weight: 600; }
+  h2.sec { font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--dim); margin: 30px 0 12px; font-weight: 600; }
+  .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+  .tool {
+    display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; overflow: hidden; color: var(--text); transition: border-color .15s, transform .15s;
+  }
+  .tool:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; }
+  .tool .shot { aspect-ratio: 16 / 9; background: #0b0d11 center / cover no-repeat; border-bottom: 1px solid var(--line); }
+  .tool .body { padding: 16px 18px 18px; }
+  .tool .ico { font: 600 11px var(--mono); color: var(--accent); margin-bottom: 8px; display: block; }
+  .tool h3 { margin: 0 0 6px; font-size: 17px; }
+  .tool p { margin: 0 0 10px; color: var(--dim); font-size: 13px; }
+  .tool ul { margin: 0; padding-left: 18px; color: var(--dim); font-size: 12px; }
+  .pipe { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .flow { display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap; }
+  .flow .step { flex: 1; min-width: 150px; background: var(--panel-2); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+  .flow .step b { display: block; font-size: 12px; color: var(--accent); font-family: var(--mono); margin-bottom: 2px; }
+  .flow .step small { color: var(--dim); }
+  .flow .arrow { align-self: center; color: var(--dim); font-size: 18px; }
+  .pipe p { color: var(--dim); font-size: 13px; margin: 12px 0 0; }
+  footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 18px 0 40px; color: var(--dim); font-size: 12px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  footer img { width: 20px; }
+  footer .sp { flex: 1; }
+  @media (max-width: 600px) { .hero { flex-direction: column; align-items: flex-start; } .flow .arrow { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <img src="assets/jgai-emblem.png" alt="JGAi">
+    <div>
+      <h1>JGAi <em>TA Tool</em></h1>
+      <p>테크니컬 아티스트가 매일 쓰는 소소한 도구들을 웹에 모아뒀습니다. 설치도, 로그인도, 업로드도 없이 — 파일은 전부 내 브라우저 안에서만 처리돼요.</p>
+      <div class="badges">
+        <span class="badge"><b>무료</b> · MIT</span>
+        <span class="badge"><b>설치 없음</b> · 브라우저</span>
+        <span class="badge"><b>업로드 없음</b> · 로컬 처리</span>
+        <span class="badge"><b>Unreal</b> / Unity 값 출력</span>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec">도구</h2>
+  <div class="tools">
+    <a class="tool" href="flipbook-packer/">
+      <div class="shot" style="background-image:url(docs/images/flipbook-packer.png)"></div>
+      <div class="body">
+        <span class="ico">01 / FLIPBOOK</span>
+        <h3>플립북 텍스처 패커</h3>
+        <p>시퀀스 프레임을 SubUV 아틀라스로 묶고, 반대로 아틀라스를 잘라 재생해 봅니다.</p>
+        <ul><li>자동 2의 거듭제곱 그리드 · 여백 · 맞춤</li><li>재생 미리보기 + 프레임 블렌딩</li><li>Niagara Sub Image / Unity Tiles 값</li></ul>
+      </div>
+    </a>
+    <a class="tool" href="normal-map/">
+      <div class="shot" style="background-image:url(docs/images/normal-map.png)"></div>
+      <div class="body">
+        <span class="ico">02 / NORMAL</span>
+        <h3>노멀맵 변환기</h3>
+        <p>하이트맵 → 노멀맵, DirectX ↔ OpenGL, 2채널(BC5) Z 복원, 디테일 노멀 블렌드.</p>
+        <ul><li>Sobel / Scharr · 강도 · 블러 · 타일링</li><li>마우스로 조명을 돌리는 라이팅 프리뷰</li><li>RNM(Reoriented Normal) 블렌드</li></ul>
+      </div>
+    </a>
+    <a class="tool" href="niagara-calc/">
+      <div class="shot" style="background-image:url(docs/images/niagara-calc.png)"></div>
+      <div class="body">
+        <span class="ico">03 / NIAGARA</span>
+        <h3>Niagara 파라미터 계산기</h3>
+        <p>파티클 수, Fixed Bounds, SubUV 재생속도, sRGB↔Linear 색상 등 매번 계산하던 값들.</p>
+        <ul><li>중력·드래그 궤적 → Fixed Bounds (복사·붙여넣기)</li><li>HEX → Linear Color + HDR 강도</li><li>오버드로우 · Spawn Per Unit · 단위 변환</li></ul>
+      </div>
+    </a>
+    <a class="tool" href="vat-baker/">
+      <div class="shot" style="background-image:url(docs/images/vat-baker.png)"></div>
+      <div class="body">
+        <span class="ico">04 / VAT</span>
+        <h3>VAT 베이커</h3>
+        <p>애니메이션 GLB를 Vertex Animation Texture로 굽고, 셰이더로 재생해서 원본과 나란히 검증합니다.</p>
+        <ul><li>스키닝 · 모프 · 노드 애니메이션</li><li>16bit PNG Position/Normal + VAT UV GLB</li><li>Unreal Custom 노드 HLSL 자동 생성</li></ul>
+      </div>
+    </a>
+    <a class="tool" href="channel-packer/">
+      <div class="shot" style="background-image:url(docs/images/channel-packer.png)"></div>
+      <div class="body">
+        <span class="ico">05 / PACK</span>
+        <h3>채널 패커</h3>
+        <p>그레이스케일 맵 여러 장을 RGBA 한 장으로. 반대로 채널 분리도.</p>
+        <ul><li>Unreal ORM · MRA · Unity MaskMap 프리셋</li><li>채널별 소스 · 반전 · 상수값</li><li>알파 0 영역 RGB 보존 PNG</li></ul>
+      </div>
+    </a>
+  </div>
+
+  <h2 class="sec">함께 쓰기 — JGAi 애니메이션 파이프라인</h2>
+  <div class="pipe">
+    <div class="flow">
+      <div class="step"><b>촬영</b>휴대폰 영상 한 개<br><small>모션캡처 장비 없이</small></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>JGAi MotionAI</b>영상 → 게임 애니메이션<br><small>FBX · 미리보기 GLB (로컬 데스크톱 도구)</small></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>04 VAT 베이커</b>GLB → VAT 텍스처<br><small>스켈레톤 없이 GPU로 재생</small></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>Niagara / 머티리얼</b>군중 · 배경 캐릭터<br><small>수백~수천 개를 싸게</small></div>
+    </div>
+    <p>MotionAI로 만든 애니메이션 GLB를 VAT 베이커에 그대로 넣으면, 본 없이 정점 셰이더만으로 재생되는 군중/배경용 애니메이션이 됩니다. 텍스처 소품은 플립북·채널 패커·노멀맵 변환기로, 이펙트 수치는 Niagara 계산기로 정리하세요.</p>
+  </div>
+
+  <footer>
+    <img src="assets/jgai-icon.png" alt="">
+    <span>© JIGI Games · JGAi</span>
+    <a href="https://github.com/jigigames/TechnicalAritstTool">GitHub</a>
+    <a href="https://github.com/jigigames/TechnicalAritstTool/blob/main/docs/USAGE.md">사용법</a>
+    <a href="https://github.com/jigigames/TechnicalAritstTool/issues">버그 · 요청</a>
+    <span class="sp"></span>
+    <span>MIT License · three.js (MIT) 포함</span>
+  </footer>
+</div>
+</body>
+</html>

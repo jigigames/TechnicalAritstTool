@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Niagara 파라미터 계산기 — JGAi TA Tool</title>
+<link rel="icon" type="image/png" href="../assets/jgai-icon.png">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 18px; }
+  .calc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; align-items: start; }
+  .calc .inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin-bottom: 12px; }
+  .calc .inputs .field { grid-template-columns: 1fr 96px; margin: 2px 0; }
+  .calc .inputs .field.full { grid-column: 1 / -1; }
+  .calc .inputs label { font-size: 12px; }
+  .calc .inputs label .u { color: var(--dim); font-size: 11px; }
+  .calc .desc { color: var(--dim); font-size: 12px; margin: -4px 0 10px; }
+  .results { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; background: var(--panel-2); border-radius: 6px; padding: 8px 10px; font-size: 13px; }
+  .results .k { color: var(--dim); }
+  .results .v { font-family: var(--mono); color: var(--accent); text-align: right; }
+  .results .v.warn { color: var(--accent-2); }
+  .results .sep { grid-column: 1 / -1; border-top: 1px solid var(--line); margin: 4px 0; }
+  .calc canvas { width: 100%; height: 180px; background: #0b0d11; border-radius: 6px; margin-top: 10px; display: block; }
+  .calc pre.code { margin-top: 10px; }
+  .swatch { height: 36px; border-radius: 6px; border: 1px solid var(--line); margin-top: 10px; }
+  .copybtn { margin-top: 6px; font-size: 12px; padding: 4px 8px; }
+  @media (max-width: 500px) { .calc-grid { grid-template-columns: 1fr; } .calc .inputs { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../" title="JGAi TA Tool 홈"><img src="../assets/jgai-icon.png" alt="JGAi"><span>TA Tool</span></a>
+  <h1>Niagara 파라미터 계산기</h1>
+  <span class="tag">UE · cm 단위</span>
+  <a class="help" href="https://github.com/jigigames/TechnicalAritstTool/blob/main/docs/USAGE.md#03-niagara-파라미터-계산기" target="_blank" rel="noopener">사용법 ↗</a>
+  <span class="spacer"></span>
+  <button id="resetBtn">기본값으로</button>
+</header>
+<div class="wrap">
+  <p class="muted" style="margin-top:0">값을 바꾸면 바로 계산됩니다. 입력값은 브라우저에 자동 저장돼요. 거리는 언리얼 기본 단위(cm), 시간은 초입니다.</p>
+  <div class="calc-grid" id="grid"></div>
+</div>
+<script src="../shared/util.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

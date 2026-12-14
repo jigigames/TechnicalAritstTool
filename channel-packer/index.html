@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>채널 패커 — JGAi TA Tool</title>
+<link rel="icon" type="image/png" href="../assets/jgai-icon.png">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .slot h2 { display: flex; align-items: center; gap: 8px; }
+  .slot h2 .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .slot .drop { padding: 10px; font-size: 12px; min-height: 90px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; }
+  .slot .drop canvas { max-width: 100%; max-height: 120px; image-rendering: auto; }
+  .slot .label { font-size: 12px; color: var(--accent-2); min-height: 18px; }
+  .out canvas { width: 100%; max-width: 512px; height: auto; display: block; }
+  .split-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .split-grid canvas { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../" title="JGAi TA Tool 홈"><img src="../assets/jgai-icon.png" alt="JGAi"><span>TA Tool</span></a>
+  <h1>채널 패커</h1>
+  <span class="tag">RGBA</span>
+  <a class="help" href="https://github.com/jigigames/TechnicalAritstTool/blob/main/docs/USAGE.md#05-채널-패커" target="_blank" rel="noopener">사용법 ↗</a>
+  <span class="spacer"></span>
+  <div class="seg" id="modeSeg">
+    <button data-mode="pack" class="on">합치기</button>
+    <button data-mode="split">분리</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div id="packSide">
+      <div class="group">
+        <h3>프리셋</h3>
+        <select id="preset">
+          <option value="orm">Unreal ORM (AO · Rough · Metal)</option>
+          <option value="mra">MRA (Metal · Rough · AO)</option>
+          <option value="unity">Unity HDRP MaskMap (Metal · AO · Detail · Smooth)</option>
+          <option value="urp">Unity URP Metallic (Metal · — · — · Smooth)</option>
+          <option value="custom">사용자 지정</option>
+        </select>
+        <p class="hint">프리셋은 채널 이름과 기본값만 바꿉니다. 이미 넣은 이미지는 유지돼요.</p>
+      </div>
+      <div class="group">
+        <h3>출력</h3>
+        <div class="field"><label>크기</label>
+          <select id="outSize"><option value="auto">입력 중 가장 큰 것</option><option>256</option><option>512</option><option>1024</option><option>2048</option><option>4096</option></select></div>
+        <div class="field"><label>파일 이름</label><input type="text" id="outName" value="T_Material_ORM"></div>
+        <label class="row hint"><input type="checkbox" id="useAlpha"> 알파 채널 포함 (끄면 A=255)</label>
+        <button class="primary" id="saveBtn" style="width:100%;margin-top:8px">PNG 저장</button>
+        <p class="hint">PNG는 직접 인코딩하므로 알파가 0인 곳의 RGB도 보존됩니다.</p>
+      </div>
+    </div>
+    <div id="splitSide" style="display:none">
+      <div class="group">
+        <h3>입력</h3>
+        <label class="drop" id="splitDrop"><input type="file" accept="image/*"><span>패킹된 텍스처를 놓거나 클릭</span></label>
+        <button class="primary" id="saveSplit" style="width:100%;margin-top:10px">채널별 PNG ZIP 저장</button>
+        <p class="hint">브라우저 디코더 한계로, 원본 알파가 0인 픽셀의 RGB는 0으로 읽힐 수 있어요.</p>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="packMain">
+      <div class="slots" id="slots"></div>
+      <div class="card out" style="margin-top:16px">
+        <h2>결과</h2>
+        <div class="row" style="margin-bottom:10px">
+          <div class="seg" id="viewSeg">
+            <button data-v="rgb" class="on">RGB</button><button data-v="0">R</button><button data-v="1">G</button><button data-v="2">B</button><button data-v="3">A</button>
+          </div>
+          <span class="muted" id="outInfo" style="font-family:var(--mono);font-size:12px"></span>
+        </div>
+        <div class="canvas-wrap checker" style="max-width:512px"><canvas id="outCanvas" width="2" height="2"></canvas></div>
+      </div>
+    </div>
+    <div id="splitMain" style="display:none">
+      <div class="card"><h2>채널</h2><div class="split-grid" id="splitGrid"></div></div>
+    </div>
+  </main>
+</div>
+
+<script src="../shared/util.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
